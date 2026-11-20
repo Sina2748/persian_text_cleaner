@@ -3,9 +3,8 @@ description: >-
   Cleans and normalises Persian (Farsi) text: fixes Arabic letters, digits,
   spacing, punctuation and ZWNJ. A Dart port inspired by Virastar.
 version: 0.0.1
-# TODO: uncomment and fill in once the GitHub repo exists (needed to publish).
-# repository: https://github.com/YOUR_USERNAME/persian_text_cleaner
-# issue_tracker: https://github.com/YOUR_USERNAME/persian_text_cleaner/issues
+repository: https://github.com/Sina2748/persian_text_cleaner
+issue_tracker: https://github.com/Sina2748/persian_text_cleaner/issues
 topics:
   - persian
   - farsi
