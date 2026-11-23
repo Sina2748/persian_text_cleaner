@@ -1,4 +1,5 @@
 import '../cleaning_rule.dart';
+import '../word_guard.dart';
 
 /// Replaces Arabic-Indic and English digits with Persian digits.
 ///
@@ -29,13 +30,6 @@ class FixDigitsRule extends CleaningRule {
   static const int _arabicIndicZero = 0x0660;
   static const int _englishZero = 0x0030;
 
-  static final RegExp _word = RegExp(r'\S+');
-  static final RegExp _latinRun = RegExp(r'[a-zA-Z\-_]{2,}');
-  static final RegExp _printfDirective = RegExp(
-    r"%(?:\d+\$)?[+-]?(?:[ 0]|'.{1})?-?\d*(?:\.\d+)?[bcdeEufFgGosxX]",
-  );
-  static final RegExp _numericEntity = RegExp(r'&#\d+;');
-
   @override
   String apply(String input) {
     var text = input;
@@ -43,18 +37,10 @@ class FixDigitsRule extends CleaningRule {
       text = _convert(text, _arabicIndicZero);
     }
     if (english) {
-      text = text.replaceAllMapped(_word, (match) {
-        final word = match[0]!;
-        return _shouldSkip(word) ? word : _convert(word, _englishZero);
-      });
+      text = mapUnprotectedWords(text, (word) => _convert(word, _englishZero));
     }
     return text;
   }
-
-  static bool _shouldSkip(String word) =>
-      _latinRun.hasMatch(word) ||
-      _printfDirective.hasMatch(word) ||
-      _numericEntity.hasMatch(word);
 
   /// Converts the ten digits starting at [zero] to Persian digits.
   static String _convert(String text, int zero) {

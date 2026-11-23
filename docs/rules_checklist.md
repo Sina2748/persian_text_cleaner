@@ -30,22 +30,22 @@ first. Add every false positive you find to the tests.
 
 | Option | Default | What it does | Status |
 | --- | --- | --- | --- |
-| `fix_dashes` | on | `---` becomes an em dash, `--` an en dash | todo |
-| `fix_three_dots` | on | Dots with spaces between them, or three dots, become an ellipsis | todo |
-| `normalize_ellipsis` | on | Repeated ellipses become one; spacing around it is normalised | todo |
-| `remove_spaces_before_ellipsis` | on | Removes spaces before an ellipsis | todo |
-| `fix_english_quotes_pairs` | on | `“ ”` pairs become `« »` | todo |
-| `fix_english_quotes` | on | Other English quote marks become Persian ones | todo |
-| `fix_numeral_symbols` | on | Percent sign, decimal separator and thousands separator become the Persian forms | todo |
-| `fix_punctuations` | on | `,` and `;` become `،` and `؛` | todo |
-| `fix_question_mark` | on | `?` becomes `؟` | todo |
-| `fix_spacing_for_braces_and_quotes` | on | Removes spaces inside brackets and quotes, collapses outside spaces | todo |
-| `fix_spacing_for_punctuations` | on | Spacing before and after punctuation, time parts, number dots and marks | todo |
-| `fix_misc_spacing` | on | Removes space before parentheses and before braces containing numbers | todo |
-| `cleanup_extra_marks` | on | Repeated `!` or `?` become one; `?!` becomes `!?` | todo |
-| `kashidas_as_parenthetic` | on | Kashidas used as parenthetic dashes become en dashes | todo |
-| `cleanup_kashidas` | on | Kashida between numbers becomes an en dash; other kashidas are removed | todo |
-| `normalize_dates` | on | Re-orders date parts with a slash delimiter | todo |
+| `fix_dashes` | on | `---` becomes an em dash, `--` an en dash | **done** (`FixDashesRule`) |
+| `fix_three_dots` | on | Dots with spaces between them, or three dots, become an ellipsis | **done** (`FixThreeDotsRule`) |
+| `normalize_ellipsis` | on | Repeated ellipses become one; spacing around it is normalised | **done** (`NormalizeEllipsisRule`) |
+| `remove_spaces_before_ellipsis` | on | Removes spaces before an ellipsis | **done** (`RemoveSpacesBeforeEllipsisRule`) |
+| `fix_english_quotes_pairs` | on | `“ ”` pairs become `« »` | **done** (`FixEnglishQuotesPairsRule`) |
+| `fix_english_quotes` | on | Other English quote marks become Persian ones | **done** (`FixEnglishQuotesRule`) |
+| `fix_numeral_symbols` | on | Percent sign, decimal separator and thousands separator become the Persian forms | **done** (`FixNumeralSymbolsRule`) |
+| `fix_punctuations` | on | `,` and `;` become `،` and `؛` | **done** (`FixPunctuationRule`) |
+| `fix_question_mark` | on | `?` becomes `؟` | **done** (`FixQuestionMarkRule`) |
+| `fix_spacing_for_braces_and_quotes` | on | Removes spaces inside brackets and quotes, collapses outside spaces | **done** (`FixBracesSpacingRule` and `FixBracesSpacingInsideRule`, which Virastar runs at two points) |
+| `fix_spacing_for_punctuations` | on | Spacing before and after punctuation, time parts, number dots and marks | **done** (`FixPunctuationSpacingRule`) |
+| `fix_misc_spacing` | on | Removes space before parentheses and before braces containing numbers | **done** (`FixMiscSpacingRule`) |
+| `cleanup_extra_marks` | on | Repeated `!` or `?` become one; `?!` becomes `!?` | **done** (`CleanupExtraMarksRule`) |
+| `kashidas_as_parenthetic` | on | Kashidas used as parenthetic dashes become en dashes | **done** (`KashidasAsParentheticRule`) |
+| `cleanup_kashidas` | on | Kashida between numbers becomes an en dash; other kashidas are removed | **done** (`CleanupKashidasRule`) |
+| `normalize_dates` | on | Re-orders date parts with a slash delimiter | **done** (`NormalizeDatesRule`) |
 
 ## v0.3: ZWNJ and hamzeh (high risk of over-correcting)
 
@@ -108,6 +108,19 @@ this order (some options appear more than once):
 The list was read from the source and not every step was checked in detail, so
 confirm the order for a rule when you port it.
 
+## Known limitations
+
+- **Spacing rules and protected text.** `FixPunctuationSpacingRule` has no
+  guard for URLs, file names or format strings (Virastar relies on its
+  preserved regions for URLs), so `file.txt` becomes `file. txt` and `%.2f`
+  becomes `%. 2f`. Leave it out for such text until the v0.4 preservers exist.
+- **Not idempotent on a few inputs**, inherited from Virastar's order of
+  operations: a number with a space after the dot (`1. 5`, `3. 5`) becomes
+  `۱.۵` on the first pass and `۱٫۵` on the second, because the spacing rule
+  runs after the numeral rule; and a format string such as `%.2f` is split by
+  the spacing rule, so its digit is converted only on the next pass. These
+  inputs are left out of the idempotence test.
+
 ## Differences from Virastar in the rules done so far
 
 - **`CollapseSpacesRule`** differs from `cleanup_spacing` in three edge cases:
@@ -137,6 +150,33 @@ confirm the order for a rule when you port it.
   and preserve work in v0.4 should decide how to protect those regions.
 - **`FixDigitsRule`** skips any word containing two or more consecutive Latin
   letters, hyphens or underscores, so `10--20`, `x-1` and `COVID-19` keep
-  their English digits when this rule runs alone. In Virastar's full order
-  `fix_dashes` runs earlier, so check what happens to `10--20` once that rule
-  exists.
+  their English digits when this rule runs alone. In the full order
+  `FixDashesRule` runs first, so `10--20` becomes `10–20` and its digits are
+  converted (the pipeline test covers this).
+- **`FixBracesSpacingRule`** and **`FixPunctuationSpacingRule`** add no space
+  at the start or end of a line or the text, and leave no space after a mark
+  at the end of a line. Virastar leaves a space or two there, because it adds
+  the space and trims only the ends of the whole text; so its output can have
+  trailing spaces before a line break. The tests compare with Virastar after
+  trimming the spaces at the edges of each line.
+- **The brace rules come as two rules** because Virastar applies its single
+  option at two points: the outside pass before punctuation spacing, and the
+  inside pass after it, to remove spaces the punctuation step put back.
+- **`FixPunctuationSpacingRule`** does not skip text between `__` markers
+  (those are Virastar's placeholders for preserved regions), and treats the end
+  of the text as whitespace in the domain-ending step.
+- **`NormalizeEllipsisRule`** applies to every ellipsis; Virastar fixes only
+  the first one in the text (a regular expression without the global flag).
+  It also leaves no space after an ellipsis that ends the text or a line.
+  Closing punctuation after an ellipsis still gets a space, which the spacing
+  rules (still to do) remove, as in Virastar.
+- **`CleanupExtraMarksRule`** repeats its steps until the text stops changing.
+  Virastar needs several passes for alternating marks such as `!?!?`.
+- **`KashidasAsParentheticRule`** and **`CleanupKashidasRule`** treat the start
+  and the end of the text like whitespace, because Virastar's padding space
+  gives it the same effect.
+- **`FixEnglishQuotesRule`** is a faithful port, including its hazard with
+  English apostrophes (`it's a dog's life` is changed). Leave it out when the
+  text contains English prose.
+- **`FixNumeralSymbolsRule`** cannot handle a space between a digit and `%`,
+  because it works word by word, as Virastar does.
