@@ -19,12 +19,12 @@ first. Add every false positive you find to the tests.
 | `fix_arabic_numbers` | on | Arabic-Indic digits become Persian digits | **done** (`FixDigitsRule`) |
 | `fix_english_numbers` | on | English digits become Persian digits, per word, with guards | **done** (`FixDigitsRule`) |
 | `cleanup_spacing` | on | Runs of spaces become one; whitespace-only lines are cleaned | **partial** (`CollapseSpacesRule`: runs of spaces only) |
-| `normalize_eol` | on | Windows and old Mac line endings become `\n` | todo |
+| `normalize_eol` | on | Windows and old Mac line endings become `\n` | **done** (`NormalizeLineEndingsRule`) |
 | `fix_persian_glyphs` | on | Presentation-form glyphs become standard letters (needs the glyph table from Virastar's source) | todo |
-| `cleanup_line_breaks` | on | Whitespace and ZWNJ between line breaks are cleaned; more than two line breaks become two | todo |
-| `cleanup_begin_and_end` | on | Whitespace, ZWNJ, direction marks and line breaks are trimmed from the start and end of the text and lines | todo |
-| `fix_diacritics` | on | Removes ZWNJ and spaces before diacritics and repeated diacritics | todo |
-| `remove_diacritics` | off | Removes all diacritics | todo |
+| `cleanup_line_breaks` | on | Whitespace and ZWNJ between line breaks are cleaned; more than two line breaks become two | **done** (`CollapseLineBreaksRule`) |
+| `cleanup_begin_and_end` | on | Whitespace, ZWNJ, direction marks and line breaks are trimmed from the start and end of the text and lines | **done** (`TrimTextRule`) |
+| `fix_diacritics` | on | Removes ZWNJ and spaces before diacritics and repeated diacritics | **done** (`FixDiacriticsRule`) |
+| `remove_diacritics` | off | Removes all diacritics | **done** (`RemoveDiacriticsRule`) |
 
 ## v0.2: punctuation, quotes and spacing
 
@@ -121,6 +121,20 @@ confirm the order for a rule when you port it.
   what Virastar's code does, although its README mentions replacing the
   Kurdish he and a commented-out line suggests U+06BE was meant to become `ه`.
   Decide whether to map it.
+- **Whitespace-only text.** Virastar's `cleanup()` returns empty or
+  whitespace-only text untouched (an early return in its source), whereas the
+  rules here still apply to it: `NormalizeLineEndingsRule` converts `\r`, and
+  `TrimTextRule` turns `'   '` into `''`. Decide whether `PersianCleaner`
+  should copy that shortcut.
+- **Padding.** Virastar adds one space on each side of the text before running
+  its rules and strips it at the end, which is where some of its edge-case
+  results come from. The rules here do not pad.
+- **`FixDiacriticsRule`** removes every ZWNJ right before a diacritic, where
+  Virastar removes one and leaves the rest to its `cleanup_zwnj` step. This
+  keeps the rule idempotent on its own.
+- **`TrimTextRule`** removes the indentation of every line, as Virastar does.
+  That is wrong for indented code and nested Markdown lists, so the Markdown
+  and preserve work in v0.4 should decide how to protect those regions.
 - **`FixDigitsRule`** skips any word containing two or more consecutive Latin
   letters, hyphens or underscores, so `10--20`, `x-1` and `COVID-19` keep
   their English digits when this rule runs alone. In Virastar's full order

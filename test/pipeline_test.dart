@@ -7,16 +7,22 @@ import 'package:persian_text_cleaner/persian_text_cleaner.dart';
 import 'package:test/test.dart';
 
 void main() {
+  // The order follows Virastar's own order of operations.
   const cleaner = PersianCleaner([
+    NormalizeLineEndingsRule(),
     FixArabicLettersRule(),
     FixDigitsRule(),
+    FixDiacriticsRule(),
     CollapseSpacesRule(),
+    CollapseLineBreaksRule(),
+    TrimTextRule(),
   ]);
 
-  test('the three rules work together', () {
+  test('all rules work together', () {
     expect(
-      cleaner.clean('\u0643\u062A\u0627\u0628  \u0661\u0662\u0663   456'),
-      '\u06A9\u062A\u0627\u0628 \u06F1\u06F2\u06F3 \u06F4\u06F5\u06F6',
+      cleaner.clean(
+          '\u0643\u062A\u0627\u0628\r\n \r\n\r\n   \u0661\u0662\u0663   456  '),
+      '\u06A9\u062A\u0627\u0628\n\n\u06F1\u06F2\u06F3 \u06F4\u06F5\u06F6',
     );
   });
 
@@ -90,11 +96,66 @@ void main() {
       'a    ',
       'a   \nb',
       'a\n   \nb',
+      'a\r\nb',
+      'a\rb',
+      'a\nb',
+      'a\r\n\r\nb',
+      'a\n\rb',
+      'no breaks',
+      'a\r\n',
+      '\r\na',
+      '\r',
+      '\r\r\n',
+      'a\n\n\nb',
+      'a\n \nb',
+      'a\n\u200C\nb',
+      'a\n\n\n\n\nb',
+      'a\n\nb',
+      'a \n \n b',
+      '\n\n\nabc',
+      'abc\n\n\n',
+      'a\n \u00A0 \nb',
+      'a\n  b',
+      'line1\n\n\nline2\n\n\n\nline3',
+      'abc\n \n',
+      'abc\n  ',
+      '  \n \nb',
+      '  abc  ',
+      '\n\nabc\n\n',
+      '\u200Cabc\u200C',
+      '\u200Eabc\u200F',
+      'a\n   b',
+      'a\n\t\u200C\u00A0b',
+      'a \n b \n',
+      '\u00A0abc\u00A0',
+      'a\n\n  b',
+      '  a  b  ',
+      '\uFEFFabc',
+      'a\n\n\n  b',
+      ' \n x \n ',
+      '   ',
+      '\u0628\u200C\u064E',
+      '\u0628\u0651\u0651',
+      '\u0628 \u064E',
+      '  \u064E',
+      '\u064E\u064E',
+      '\u064E\u0650',
+      '\u0633\u064E\u0644\u0627\u0645',
+      '\u0628\u064E  \u064F',
+      '\u0628   \u0651',
+      'hello',
+      '\u0628\u200C\u064E\u200C\u0650',
+      '\u064F\u064F\u064F x',
+      '\u0628\u200C\u200C\u064E',
+      '\u0645\u064F\u062D\u064E\u0645\u064E\u0651\u062F',
+      '\u0633\u0644\u0627\u0645',
+      '\u064B\u064C\u064D\u064E\u064F\u0650\u0651\u0652',
+      'a \u064E b',
     ];
 
-    for (final input in inputs) {
-      test('input ${inputs.indexOf(input)}', () {
-        final once = cleaner.clean(input);
+    for (var i = 0; i < inputs.length; i++) {
+      test('input $i', () {
+        final once = cleaner.clean(inputs[i]);
         expect(cleaner.clean(once), once);
       });
     }
