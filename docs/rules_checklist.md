@@ -47,22 +47,24 @@ first. Add every false positive you find to the tests.
 | `cleanup_kashidas` | on | Kashida between numbers becomes an en dash; other kashidas are removed | **done** (`CleanupKashidasRule`) |
 | `normalize_dates` | on | Re-orders date parts with a slash delimiter | **done** (`NormalizeDatesRule`) |
 
-## v0.3: ZWNJ and hamzeh (high risk of over-correcting)
+## v0.3: ZWNJ and hamzeh
 
-Keep these conservative and opt-in. Words such as میز (table), میوه (fruit) and
-بیمار (patient) start with the same letters as the prefixes `mi*` and `bi*`,
-so check how Virastar's source avoids false positives before porting, and add
-an exceptions list and tests for every case.
+I expected the prefix rule to turn میز (table) into می‌ز, but Virastar's
+prefix rule only acts on a whole-word prefix followed by one space
+(`می رود`), so میز is safe. The hazards are the ones in Virastar's own
+comments: a separate word that is spelled like a prefix or suffix (the month
+`می`, `تر` meaning wet, `ام` as a word) is joined to its neighbour. These
+rules are separate classes so they can be left out of the list.
 
 | Option | Default | What it does | Status |
 | --- | --- | --- | --- |
-| `cleanup_rlm` | on | Right-to-left marks before Persian letters become ZWNJ | todo |
-| `cleanup_zwnj` | on | Soft hyphens and angled dashes become ZWNJ; duplicate, stray and edge ZWNJ are removed (runs early and late in the pipeline) | todo |
-| `fix_hamzeh` | on | Normalises hamzeh forms such as `هٔ` | todo |
-| `fix_hamzeh_arabic` | off | Arabic `ة` becomes `هٔ` | todo |
-| `fix_perfix_spacing` | on | ZWNJ between a word and the prefixes `mi*`, `nemi*`, `bi*` | todo |
-| `fix_suffix_spacing` | on | ZWNJ between a word and suffixes such as `ha`, `haye`, `tar`, `tarin` | todo |
-| `fix_suffix_misc` | on | `ه` followed by `ئ`/`ی` and `ی` becomes `ه‌ای` | todo |
+| `cleanup_rlm` | on | Right-to-left marks before Persian letters become ZWNJ | **done** (`CleanupRlmRule`) |
+| `cleanup_zwnj` | on | Soft hyphens and angled dashes become ZWNJ; duplicate, stray and edge ZWNJ are removed (runs early and late in the pipeline) | **done** (`CleanupZwnjRule` and `CleanupZwnjLateRule`, which Virastar runs early and late) |
+| `fix_hamzeh` | on | Normalises hamzeh forms such as `هٔ` | **done** (`FixHamzehRule`) |
+| `fix_hamzeh_arabic` | off | Arabic `ة` becomes `هٔ` | **done** (`FixHamzehRule(arabicTehMarbuta: true)`) |
+| `fix_perfix_spacing` | on | ZWNJ between a word and the prefixes `mi*`, `nemi*`, `bi*` | **done** (`FixPrefixSpacingRule`) |
+| `fix_suffix_spacing` | on | ZWNJ between a word and suffixes such as `ha`, `haye`, `tar`, `tarin` | **done** (`FixSuffixSpacingRule`, plus `FixHamzehRule(style: HamzehStyle.zwnjYeh)` for the hamzeh part) |
+| `fix_suffix_misc` | on | `ه` followed by `ئ`/`ی` and `ی` becomes `ه‌ای` | **done** (`FixSuffixMiscRule`) |
 
 ## v0.4: markdown and preserved regions
 
@@ -114,6 +116,12 @@ confirm the order for a rule when you port it.
   guard for URLs, file names or format strings (Virastar relies on its
   preserved regions for URLs), so `file.txt` becomes `file. txt` and `%.2f`
   becomes `%. 2f`. Leave it out for such text until the v0.4 preservers exist.
+- **Double spaces before a prefix or suffix.** The prefix and suffix rules need
+  exactly one space, and spaces are collapsed later, so `کتاب  ها` (two spaces)
+  is only joined on a second pass. Virastar has the same order.
+- **A prefix before a digit.** `ماه می ۲۰۲۰` becomes `ماه می‌۲۰۲۰` on the first
+  pass and loses the ZWNJ on the second, because the ZWNJ cleanup removes a
+  ZWNJ before a digit.
 - **Not idempotent on a few inputs**, inherited from Virastar's order of
   operations: a number with a space after the dot (`1. 5`, `3. 5`) becomes
   `۱.۵` on the first pass and `۱٫۵` on the second, because the spacing rule
@@ -165,6 +173,16 @@ confirm the order for a rule when you port it.
 - **`FixPunctuationSpacingRule`** does not skip text between `__` markers
   (those are Virastar's placeholders for preserved regions), and treats the end
   of the text as whitespace in the domain-ending step.
+- **`CleanupRlmRule`** replaces every right-to-left mark in a run; Virastar
+  replaces only the first, which needs a second pass.
+- **`FixHamzehRule`** converts U+06C3 to teh marbuta, as GitHub master does,
+  but the npm release 0.22.1 does not; the test for that input says so. It
+  folds Virastar's two hamzeh behaviours into a `HamzehStyle` option: the
+  hamza-above form (when `fix_hamzeh` is on) and the heh, ZWNJ, yeh form (when
+  it is off and `fix_suffix_spacing` is on).
+- **End of the text.** Several Virastar patterns need whitespace or a
+  punctuation mark after the match, and its padding space satisfies that at the
+  end of the text. The rules here accept the end of the text explicitly.
 - **`NormalizeEllipsisRule`** applies to every ellipsis; Virastar fixes only
   the first one in the text (a regular expression without the global flag).
   It also leaves no space after an ellipsis that ends the text or a line.
