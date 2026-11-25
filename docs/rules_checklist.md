@@ -70,20 +70,20 @@ rules are separate classes so they can be left out of the list.
 
 | Option | Default | What it does | Status |
 | --- | --- | --- | --- |
-| `decode_htmlentities` | on | Numeric and selected named HTML entities become characters | todo |
-| `markdown_normalize_braces` | on | `[text] (link)` becomes `[text](link)` and similar | todo |
-| `markdown_normalize_lists` | on | Middle-dot bullets become dashes; extra blank lines between list items are removed | todo |
-| `skip_markdown_ordered_lists_numbers_conversion` | off | Leaves the numbers of ordered markdown lists alone | todo |
-| `preserve_frontmatter` | on | Leaves front matter untouched | todo |
-| `preserve_code_blocks` | on | Leaves fenced code blocks untouched (master only) | todo |
-| `preserve_inline_codes` | on | Leaves inline code untouched (master only) | todo |
-| `preserve_HTML` | on | Leaves HTML tags untouched | todo |
-| `preserve_comments` | on | Leaves HTML comments untouched | todo |
-| `preserve_entities` | on | Leaves HTML entities untouched | todo |
-| `preserve_URIs` | on | Leaves URIs untouched | todo |
-| `preserve_nbsps` | on | Leaves no-break space entities untouched | todo |
-| `preserve_brackets` | off | Leaves text inside `[]` untouched | todo |
-| `preserve_braces` | off | Leaves text inside `{}` untouched | todo |
+| `decode_htmlentities` | on | Numeric and selected named HTML entities become characters | **done** (`DecodeHtmlEntitiesRule`, and `PersianCleaner(decodeHtmlEntities: true)` to keep the others) |
+| `markdown_normalize_braces` | on | `[text] (link)` becomes `[text](link)` and similar | **done** (`NormalizeMarkdownBracesRule`) |
+| `markdown_normalize_lists` | on | Middle-dot bullets become dashes; extra blank lines between list items are removed | **done** (`NormalizeMarkdownListsRule`) |
+| `skip_markdown_ordered_lists_numbers_conversion` | off | Leaves the numbers of ordered markdown lists alone | **done** (`FixDigitsRule(skipOrderedListNumbers: true)`) |
+| `preserve_frontmatter` | on | Leaves front matter untouched | **done** (`PreservedRegion.frontMatter`) |
+| `preserve_code_blocks` | on | Leaves fenced code blocks untouched (master only) | **done** (`PreservedRegion.codeBlocks`) |
+| `preserve_inline_codes` | on | Leaves inline code untouched (master only) | **done** (`PreservedRegion.inlineCode`) |
+| `preserve_HTML` | on | Leaves HTML tags untouched | **done** (`PreservedRegion.html`) |
+| `preserve_comments` | on | Leaves HTML comments untouched | **done** (`PreservedRegion.htmlComments`) |
+| `preserve_entities` | on | Leaves HTML entities untouched | **done** (`PreservedRegion.entities`) |
+| `preserve_URIs` | on | Leaves URIs untouched | **done** (`PreservedRegion.uris`) |
+| `preserve_nbsps` | on | Leaves no-break space entities untouched | **done** (`PreservedRegion.nbsps`) |
+| `preserve_brackets` | off | Leaves text inside `[]` untouched | **done** (`PreservedRegion.brackets`) |
+| `preserve_braces` | off | Leaves text inside `{}` untouched | **done** (`PreservedRegion.braces`) |
 
 ## Virastar's order of operations
 
@@ -109,6 +109,35 @@ this order (some options appear more than once):
 
 The list was read from the source and not every step was checked in detail, so
 confirm the order for a rule when you port it.
+
+## Preserved regions
+
+`PersianCleaner(rules, preserve: [...])` protects regions of the text while the
+rules run, in the way Virastar's `preserve_*` options do. The values are in
+`PreservedRegion`, and `PreservedRegion.defaults` is the set Virastar protects
+by default (everything except `brackets` and `braces`).
+
+How it differs from Virastar:
+
+- **Placeholders.** Virastar swaps a region for a space-padded word such as
+  `__URI__PRESERVER__` and gives some of its rules special cases for it. Here a
+  region becomes a short placeholder written with private-use characters that
+  no rule touches, picked so that they do not occur in the text itself, and
+  there is no padding. The whitespace around a region is real whitespace that
+  the rules handle as usual, and the region is put back exactly as it was.
+- **Markdown link targets.** Virastar trims the spaces inside `](  url  )`
+  when it puts the target back; here the target is restored untouched.
+- **Code blocks.** Only the fenced block is protected, not the whitespace in
+  front of it, so line-based rules still see the line break before it.
+- **Order.** Regions are protected in the order of the `PreservedRegion` values,
+  not in the order of the list passed in, and entity decoding happens after
+  `nbsps` and before `entities`, as in Virastar.
+- **Everything is a hazard if it matches too much.** A URI is anything shaped
+  like `scheme:rest`, so `note:foo` is protected. `inlineCode` and the
+  `brackets` and `braces` regions work within one line.
+- **Edge spaces.** Virastar sometimes leaves a trailing space next to a
+  protected region (for example after `کد:` before a code block); this package
+  does not.
 
 ## Known limitations
 
@@ -173,6 +202,17 @@ confirm the order for a rule when you port it.
 - **`FixPunctuationSpacingRule`** does not skip text between `__` markers
   (those are Virastar's placeholders for preserved regions), and treats the end
   of the text as whitespace in the domain-ending step.
+- **`DecodeHtmlEntitiesRule`** decodes a number above U+FFFF to the right
+  character; Virastar truncates it to a wrong one. A number above U+10FFFF is
+  left alone.
+- **`NormalizeMarkdownBracesRule`** keeps the space after a Markdown image;
+  Virastar removes it and so glues the next word to the image.
+- **`NormalizeMarkdownListsRule`** and **`FixDigitsRule(skipOrderedListNumbers: true)`**
+  treat the first line of the text as the start of a line. Virastar's padding
+  space stops it from recognising a list item or an ordered-list number there.
+- **Code blocks and inline code** in the npm release 0.22.1 of Virastar are not
+  protected at all (those two options exist only in GitHub master), so the
+  tests for them use GitHub master as the reference.
 - **`CleanupRlmRule`** replaces every right-to-left mark in a run; Virastar
   replaces only the first, which needs a second pass.
 - **`FixHamzehRule`** converts U+06C3 to teh marbuta, as GitHub master does,

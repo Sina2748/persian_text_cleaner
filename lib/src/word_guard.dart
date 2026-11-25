@@ -1,4 +1,6 @@
-final RegExp _word = RegExp(r'\S+');
+/// Matches one whitespace-separated word.
+final RegExp wordPattern = RegExp(r'\S+');
+
 final RegExp _latinRun = RegExp(r'[a-zA-Z\-_]{2,}');
 final RegExp _printfDirective = RegExp(
   r"%(?:\d+\$)?[+-]?(?:[ 0]|'.{1})?-?\d*(?:\.\d+)?[bcdeEufFgGosxX]",
@@ -20,8 +22,10 @@ bool isProtectedWord(String word) =>
 /// Applies [transform] to every whitespace-separated word of [text] that is
 /// not protected (see [isProtectedWord]), and leaves everything else as is.
 String mapUnprotectedWords(
-    String text, String Function(String word) transform) {
-  return text.replaceAllMapped(_word, (match) {
+  String text,
+  String Function(String word) transform,
+) {
+  return text.replaceAllMapped(wordPattern, (match) {
     final word = match[0]!;
     return isProtectedWord(word) ? word : transform(word);
   });
