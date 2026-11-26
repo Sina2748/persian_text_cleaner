@@ -9,6 +9,7 @@ void main() {
   const cleaner = PersianCleaner(
     [
       NormalizeLineEndingsRule(),
+      FixPersianGlyphsRule(),
       FixArabicLettersRule(),
       FixDashesRule(),
       FixThreeDotsRule(),

@@ -23,6 +23,7 @@ export 'src/rules/fix_english_quotes_rule.dart';
 export 'src/rules/fix_hamzeh_rule.dart';
 export 'src/rules/fix_misc_spacing_rule.dart';
 export 'src/rules/fix_numeral_symbols_rule.dart';
+export 'src/rules/fix_persian_glyphs_rule.dart';
 export 'src/rules/fix_prefix_spacing_rule.dart';
 export 'src/rules/fix_punctuation_rule.dart';
 export 'src/rules/fix_punctuation_spacing_rule.dart';

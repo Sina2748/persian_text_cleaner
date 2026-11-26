@@ -20,7 +20,7 @@ first. Add every false positive you find to the tests.
 | `fix_english_numbers` | on | English digits become Persian digits, per word, with guards | **done** (`FixDigitsRule`) |
 | `cleanup_spacing` | on | Runs of spaces become one; whitespace-only lines are cleaned | **partial** (`CollapseSpacesRule`: runs of spaces only) |
 | `normalize_eol` | on | Windows and old Mac line endings become `\n` | **done** (`NormalizeLineEndingsRule`) |
-| `fix_persian_glyphs` | on | Presentation-form glyphs become standard letters (needs the glyph table from Virastar's source) | todo |
+| `fix_persian_glyphs` | on | Presentation-form glyphs become standard letters | **done** (`FixPersianGlyphsRule`) |
 | `cleanup_line_breaks` | on | Whitespace and ZWNJ between line breaks are cleaned; more than two line breaks become two | **done** (`CollapseLineBreaksRule`) |
 | `cleanup_begin_and_end` | on | Whitespace, ZWNJ, direction marks and line breaks are trimmed from the start and end of the text and lines | **done** (`TrimTextRule`) |
 | `fix_diacritics` | on | Removes ZWNJ and spaces before diacritics and repeated diacritics | **done** (`FixDiacriticsRule`) |
@@ -109,6 +109,11 @@ this order (some options appear more than once):
 
 The list was read from the source and not every step was checked in detail, so
 confirm the order for a rule when you port it.
+
+## Status
+
+Every option of Virastar (GitHub master, 47 options) now has a counterpart here.
+The rules below are listed by the release they were planned for.
 
 ## Preserved regions
 
@@ -202,6 +207,18 @@ How it differs from Virastar:
 - **`FixPunctuationSpacingRule`** does not skip text between `__` markers
   (those are Virastar's placeholders for preserved regions), and treats the end
   of the text as whitespace in the domain-ending step.
+- **`FixPersianGlyphsRule`** differs from Virastar in two ways, both fixes. Its
+  table maps the forms of alef with madda, hamza above and hamza below, and of
+  waw with hamza (U+FE81 to U+FE88), to the isolated presentation form itself,
+  so they never become ordinary letters; here they become آ أ إ and ؤ. And it
+  has no entry at all for eight single-letter forms (isolated hamza U+FE80 and
+  alef U+FE8D, both teh marbuta forms U+FE93 and U+FE94, and the isolated
+  lam-alef ligatures U+FEF5, U+FEF7, U+FEF9 and U+FEFB), which are added here.
+  The 375 or so ligature glyphs of two and three letters (for example U+FC05)
+  are not handled by either. The initial form of heh becomes a ZWNJ and heh,
+  and the final forms of yeh become yeh and a ZWNJ (Virastar's visual-ZWNJ
+  reading), so run `CleanupZwnjRule` after it; the whole-cleaner tests include
+  such a word.
 - **`DecodeHtmlEntitiesRule`** decodes a number above U+FFFF to the right
   character; Virastar truncates it to a wrong one. A number above U+10FFFF is
   left alone.
