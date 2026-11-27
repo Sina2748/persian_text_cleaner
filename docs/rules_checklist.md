@@ -144,6 +144,27 @@ How it differs from Virastar:
   protected region (for example after `کد:` before a code block); this package
   does not.
 
+## Beyond Virastar
+
+These have no Virastar option to compare with; their tests are written from
+their descriptions.
+
+- **`PersianCleaner.standard`** is the whole list of rules above in Virastar's
+  order, with `PreservedRegion.defaults` and `decodeHtmlEntities`. Its tests
+  are the whole-cleaner cases that were checked against Virastar.
+- **`FoldForSearchRule`** and **`PersianCleaner.search`** fold spelling variants
+  together for comparison: diacritics, kashidas, ZWNJ and direction marks are
+  removed; teh marbuta and heh with hamza become heh; آ أ إ ٱ become ا;
+  digits become English digits. `PersianCleaner.search` first converts shaped
+  glyphs and Arabic kaf and yeh.
+- **`persianSearchKey(text, {ignoreSpaces})`** applies `PersianCleaner.search`,
+  lower-cases, and collapses whitespace (or removes it with `ignoreSpaces`).
+  Compare the key of the query with the key of the text.
+
+What the search folding does not do: it does not split words, stem them, or
+treat the colloquial and written forms of a word (`میخوام` and `می‌خواهم`) as
+the same. Those would need a tokenizer and word lists.
+
 ## Known limitations
 
 - **Spacing rules and protected text.** `FixPunctuationSpacingRule` has no

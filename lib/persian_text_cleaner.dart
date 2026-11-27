@@ -3,6 +3,7 @@ library;
 
 export 'src/cleaning_rule.dart';
 export 'src/persian_cleaner.dart';
+export 'src/persian_search.dart';
 export 'src/preserved_region.dart';
 export 'src/rules/cleanup_extra_marks_rule.dart';
 export 'src/rules/cleanup_kashidas_rule.dart';
@@ -31,6 +32,7 @@ export 'src/rules/fix_question_mark_rule.dart';
 export 'src/rules/fix_suffix_misc_rule.dart';
 export 'src/rules/fix_suffix_spacing_rule.dart';
 export 'src/rules/fix_three_dots_rule.dart';
+export 'src/rules/fold_for_search_rule.dart';
 export 'src/rules/kashidas_as_parenthetic_rule.dart';
 export 'src/rules/normalize_dates_rule.dart';
 export 'src/rules/normalize_ellipsis_rule.dart';
