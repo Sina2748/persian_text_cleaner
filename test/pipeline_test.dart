@@ -174,7 +174,7 @@ void main() {
     }
   });
 
-  // A few inputs are not stable (see docs/rules_checklist.md, "Known
+  // A few inputs are not stable (see doc/rules_checklist.md, "Known
   // limitations"), so they are not in this list.
   group('idempotence: cleaning twice equals cleaning once', () {
     const inputs = <String>[

@@ -14,4 +14,4 @@ First release.
 - `FoldForSearchRule`, `PersianCleaner.search` and `persianSearchKey`, for
   comparing and searching Persian text regardless of spelling.
 - Where this package differs from Virastar on purpose (fixes and design
-  choices), see `docs/rules_checklist.md`.
+  choices), see `doc/rules_checklist.md`.

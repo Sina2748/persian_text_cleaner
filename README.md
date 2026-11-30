@@ -116,7 +116,7 @@ contains any of these, leave the rule out:
 
 Cleaning is meant to be done once. A few inputs need a second pass to settle
 (for example `کتاب  ها` with two spaces); they are listed in
-`docs/rules_checklist.md`, together with every place where this package differs
+`doc/rules_checklist.md`, together with every place where this package differs
 from Virastar on purpose.
 
 ## Flutter
