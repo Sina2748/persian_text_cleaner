@@ -1,4 +1,16 @@
 /// Cleans and normalises Persian (Farsi) text.
+///
+/// To clean text for reading, use `PersianCleaner.standard`:
+///
+/// ```dart
+/// final clean = PersianCleaner.standard.clean(text);
+/// ```
+///
+/// To compare or search text, compare the results of `persianSearchKey`.
+///
+/// Everything the standard cleaner does is a small `CleaningRule` class, so you
+/// can build a `PersianCleaner` from just the rules you want, and protect
+/// regions such as URLs and code with `PreservedRegion`.
 library;
 
 export 'src/cleaning_rule.dart';
