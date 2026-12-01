@@ -2,7 +2,7 @@ name: persian_text_cleaner_flutter
 description: >-
   Persian (Farsi) text input for Flutter: a TextInputFormatter that turns Arabic
   kaf and yeh into Persian letters and converts digits as you type.
-version: 0.0.3
+version: 0.0.4
 repository: https://github.com/Sina2748/persian_text_cleaner/tree/main/packages/persian_text_cleaner_flutter
 issue_tracker: https://github.com/Sina2748/persian_text_cleaner/issues
 topics:

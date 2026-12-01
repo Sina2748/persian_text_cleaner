@@ -1,3 +1,8 @@
+## 0.1.1
+
+- README: link to the Flutter companion package,
+  `persian_text_cleaner_flutter`.
+
 ## 0.1.0
 
 First release.
