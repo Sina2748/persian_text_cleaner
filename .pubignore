@@ -1,0 +1,17 @@
+# Files and directories created by pub.
+.dart_tool/
+.packages
+pubspec.lock
+
+# Build output.
+build/
+doc/api/
+
+# IDE / OS files.
+.idea/
+.vscode/
+.DS_Store
+
+# Monorepo packages (exclude contents but not the directory itself,
+# so each sub-package's own .pubignore can override).
+packages/**

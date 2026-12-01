@@ -1,0 +1,12 @@
+# Files and directories created by pub.
+.dart_tool/
+.packages
+pubspec.lock
+
+# Build output.
+build/
+
+# IDE / OS files.
+.idea/
+.vscode/
+.DS_Store

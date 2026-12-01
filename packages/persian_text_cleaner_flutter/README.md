@@ -1,7 +1,13 @@
 # persian_text_cleaner_flutter
 
 Flutter helpers for Persian text input, built on
-[`persian_text_cleaner`](../persian_text_cleaner).
+[`persian_text_cleaner`](https://pub.dev/packages/persian_text_cleaner).
+
+## Install
+
+```bash
+flutter pub add persian_text_cleaner_flutter
+```
 
 ## `PersianTextInputFormatter`
 
@@ -28,13 +34,6 @@ selection and the composing region are not disturbed. For changes that add or
 remove characters (spacing, ZWNJs, punctuation), clean the finished text with
 `PersianCleaner.standard` from `persian_text_cleaner` instead.
 
-## Setup
+## Licence
 
-This package expects `persian_text_cleaner` in a sibling folder (see the path
-dependency in `pubspec.yaml`). Copy `LICENSE` from that package, then:
-
-```bash
-flutter pub get
-flutter test
-flutter analyze
-```
+MIT, see `LICENSE`.
