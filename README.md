@@ -1,5 +1,7 @@
 # persian_text_cleaner
 
+[![CI](https://github.com/Sina2748/persian_text_cleaner/actions/workflows/ci.yml/badge.svg)](https://github.com/Sina2748/persian_text_cleaner/actions/workflows/ci.yml)
+
 Cleans and normalises Persian (Farsi) text in pure Dart: fixes Arabic letters,
 digits, spacing, punctuation, ZWNJ (half-space), shaped glyphs copied from PDFs,
 and more, without touching URLs, code or HTML. It also gives you a key for
