@@ -11,7 +11,3 @@ doc/api/
 .idea/
 .vscode/
 .DS_Store
-
-# Monorepo packages (exclude contents but not the directory itself,
-# so each sub-package's own .pubignore can override).
-packages/**
