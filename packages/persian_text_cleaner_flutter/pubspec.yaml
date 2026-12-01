@@ -1,0 +1,25 @@
+name: persian_text_cleaner_flutter
+description: >-
+  Flutter helpers for Persian text input: a TextInputFormatter that fixes Arabic
+  letters and converts digits as you type. Built on persian_text_cleaner.
+version: 0.0.1
+repository: https://github.com/Sina2748/persian_text_cleaner/tree/main/packages/persian_text_cleaner_flutter
+issue_tracker: https://github.com/Sina2748/persian_text_cleaner/issues
+topics:
+  - persian
+  - farsi
+  - text-input
+  - flutter
+
+environment:
+  sdk: ^3.5.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  persian_text_cleaner: ^0.1.0
+
+dev_dependencies:
+  flutter_lints: ^5.0.0
+  flutter_test:
+    sdk: flutter
