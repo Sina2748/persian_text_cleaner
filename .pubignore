@@ -11,3 +11,6 @@ doc/api/
 .idea/
 .vscode/
 .DS_Store
+
+# Monorepo packages.
+packages/
