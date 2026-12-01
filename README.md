@@ -6,6 +6,8 @@ Cleans and normalises Persian (Farsi) text in pure Dart: fixes Arabic letters,
 digits, spacing, punctuation, ZWNJ (half-space), shaped glyphs copied from PDFs,
 and more, without touching URLs, code or HTML. It also gives you a key for
 comparing and searching Persian text regardless of how it was spelled.
+For Flutter text fields, see the companion package
+[`persian_text_cleaner_flutter`](https://pub.dev/packages/persian_text_cleaner_flutter).
 
 It is a Dart port of [Virastar](https://github.com/brothersincode/virastar),
 split into small rules that you can use together or one by one, plus the search

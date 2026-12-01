@@ -1,3 +1,10 @@
+## 0.0.4
+
+- Expand the README: why the formatter is needed, a table of what it changes,
+  options, `convert`, why it keeps the text length, and limits.
+- Add a short Farsi introduction to the README.
+- Clearer package description.
+
 ## 0.0.3
 
 - Add an example app.
