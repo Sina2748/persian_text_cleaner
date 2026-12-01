@@ -1,7 +1,8 @@
 # persian_text_cleaner_flutter
 
 Flutter helpers for Persian text input, built on
-[`persian_text_cleaner`](https://pub.dev/packages/persian_text_cleaner).
+[`persian_text_cleaner`](https://pub.dev/packages/persian_text_cleaner). For the full set of cleaning rules
+and search helpers in pure Dart, see that package.
 
 ## Install
 
