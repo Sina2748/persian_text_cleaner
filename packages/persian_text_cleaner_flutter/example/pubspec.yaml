@@ -1,0 +1,20 @@
+name: persian_text_cleaner_flutter_example
+description: Example app for persian_text_cleaner_flutter.
+publish_to: none
+
+environment:
+  sdk: ^3.5.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  persian_text_cleaner_flutter:
+    path: ../
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true

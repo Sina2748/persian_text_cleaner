@@ -1,3 +1,7 @@
+## 0.0.3
+
+- Add an example app.
+
 ## 0.0.2
 
 - Fix the README: remove the development setup section.
